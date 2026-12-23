@@ -1,0 +1,12 @@
+target/
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
+
+# Arquivos locais do sistema
+.DS_Store
+Thumbs.db
