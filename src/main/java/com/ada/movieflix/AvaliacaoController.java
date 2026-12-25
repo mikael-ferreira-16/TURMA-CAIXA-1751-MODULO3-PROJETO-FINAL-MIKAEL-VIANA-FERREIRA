@@ -15,9 +15,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class AvaliacaoController {
 
     private final AvaliacaoRepository repo;
+    private final FilmeRepository filmeRepository;
+    private final UsuarioRepository usuarioRepository;
 
-    public AvaliacaoController(AvaliacaoRepository repo) {
+    public AvaliacaoController(AvaliacaoRepository repo, FilmeRepository filmeRepository,
+            UsuarioRepository usuarioRepository) {
         this.repo = repo;
+        this.filmeRepository = filmeRepository;
+        this.usuarioRepository = usuarioRepository;
     }
 
     @GetMapping
@@ -30,12 +35,22 @@ public class AvaliacaoController {
         if (avaliacao.getNota() == null || avaliacao.getNota() < 1 || avaliacao.getNota() > 5) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A nota deve estar entre 1 e 5.");
         }
-        if (avaliacao.getFilmeId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O filmeId é obrigatório.");
+        if (avaliacao.getFilmeId() == null || avaliacao.getUsuarioId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "O filmeId e o usuarioId são obrigatórios.");
+        }
+        if (!filmeRepository.existsById(avaliacao.getFilmeId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Filme não encontrado: " + avaliacao.getFilmeId());
+        }
+        if (!usuarioRepository.existsById(avaliacao.getUsuarioId())) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Usuário não encontrado: " + avaliacao.getUsuarioId());
         }
         if (avaliacao.getData() == null) {
             avaliacao.setData(LocalDate.now());
         }
+        avaliacao.setId(null);
         return repo.save(avaliacao);
     }
 }

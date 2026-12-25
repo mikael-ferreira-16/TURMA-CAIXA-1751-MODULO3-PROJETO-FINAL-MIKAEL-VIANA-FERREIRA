@@ -14,6 +14,18 @@ services:
       interval: 5s
       retries: 10
 
+  db-init:
+    image: postgres:16
+    environment:
+      PGPASSWORD: movieflix
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./sql/03-online-sequences.sql:/sql/03-online-sequences.sql:ro
+    command: ["psql", "-h", "db", "-U", "movieflix", "-d", "movieflix", "-v", "ON_ERROR_STOP=1", "-f", "/sql/03-online-sequences.sql"]
+    restart: "no"
+
   app:
     build: .
     environment:
@@ -21,8 +33,8 @@ services:
       DB_USER: movieflix
       DB_PASSWORD: movieflix
     depends_on:
-      db:
-        condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
 
   proxy:
     image: nginx:1.27
