@@ -20,3 +20,14 @@ $$;
 SELECT setval(pg_get_serial_sequence('dw_movies', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM dw_movies;
 SELECT setval(pg_get_serial_sequence('dw_users', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM dw_users;
 SELECT setval(pg_get_serial_sequence('dw_ratings', 'id'), COALESCE(MAX(id), 1), MAX(id) IS NOT NULL) FROM dw_ratings;
+
+-- Atualiza a view também em bancos já inicializados, sem recriar o volume.
+CREATE OR REPLACE VIEW dm_top_filmes AS
+SELECT m.titulo,
+       m.genero,
+       ROUND(AVG(r.nota)::numeric, 2) AS nota_media,
+       COUNT(r.id) AS quantidade_avaliacoes
+FROM dw_movies m
+JOIN dw_ratings r ON r.filme_id = m.id
+GROUP BY m.id, m.titulo, m.genero
+ORDER BY quantidade_avaliacoes DESC, nota_media DESC, m.titulo ASC;

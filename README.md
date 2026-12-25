@@ -19,7 +19,7 @@ O fluxo tem três etapas, executadas pelo PostgreSQL na primeira inicialização
 
 1. **Data Lake:** os arquivos-fonte ficam em `data-lake/` (`movies.csv`, `users.csv` e `ratings.csv`). O Compose monta essa pasta como somente leitura em `/data-lake` dentro do container `db`.
 2. **Data Warehouse:** `sql/01-init.sql` cria `dw_movies`, `dw_users` e `dw_ratings`, importa cada CSV usando `\copy` e preserva os IDs de origem. As chaves estrangeiras das avaliações apontam para filmes e usuários.
-3. **Data Mart:** o mesmo script cria as views `dm_top_filmes`, `dm_avaliacao_por_genero`, `dm_avaliacao_por_faixa_etaria` e `dm_avaliacoes_por_pais`. Em seguida, `sql/02-analytics.sql` consulta essas views e mostra exemplos de análises.
+3. **Data Mart:** o mesmo script cria as views `dm_top_filmes`, `dm_avaliacao_por_genero`, `dm_avaliacao_por_faixa_etaria` e `dm_avaliacoes_por_pais`. O ranking de popularidade prioriza quantidade de avaliações, depois nota média e título para desempate. Em seguida, `sql/02-analytics.sql` consulta essas views e mostra exemplos de análises.
 4. **IDs para a camada online:** o container `db-init` executa `sql/03-online-sequences.sql` depois que o PostgreSQL fica saudável. Esse script cria/ajusta as identidades e posiciona as sequências depois dos IDs importados. O serviço `app` só inicia após `db-init` terminar com sucesso.
 
 A inicialização de `sql/01-init.sql` e `sql/02-analytics.sql` é feita pelo entrypoint oficial da imagem PostgreSQL, que processa os arquivos em `/docker-entrypoint-initdb.d/` em ordem alfabética. Esses scripts de inicialização **só rodam quando o diretório de dados do PostgreSQL está vazio**. Reiniciar containers preservando o volume não importa os CSVs novamente; isso evita duplicações e preserva os dados já armazenados.
@@ -177,4 +177,4 @@ O workflow está em `.github/workflows/ci-cd.yml` e executa:
 4. Preparação do PostgreSQL e smoke test da aplicação.
 5. Login e publicação da imagem no Docker Hub apenas na branch `main`.
 
-Para publicar a imagem, configure os secrets `DOCKERHUB_USER` e `DOCKERHUB_TOKEN` nas configurações do repositório GitHub. Pull requests executam os testes e o build; a publicação só é executada em `main`.
+Para publicar a imagem, configure os secrets `DOCKERHUB_USER` e `DOCKERHUB_TOKEN` nas configurações do repositório GitHub. `DOCKERHUB_USER` define o namespace de destino; neste projeto, a imagem publicada está em `https://hub.docker.com/r/mikaelferreira/movieflix`. Pull requests executam os testes e o build; a publicação só é executada em `main`.

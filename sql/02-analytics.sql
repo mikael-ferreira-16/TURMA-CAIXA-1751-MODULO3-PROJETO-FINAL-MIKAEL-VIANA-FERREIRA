@@ -1,7 +1,7 @@
--- 5 filmes mais populares pelo número de avaliações
-SELECT titulo, quantidade_avaliacoes
+-- 5 filmes mais populares: quantidade de avaliações, depois nota média e título
+SELECT titulo, genero, nota_media, quantidade_avaliacoes
 FROM dm_top_filmes
-ORDER BY quantidade_avaliacoes DESC
+ORDER BY quantidade_avaliacoes DESC, nota_media DESC, titulo ASC
 LIMIT 5;
 
 -- Gênero com melhor avaliação média
@@ -16,8 +16,10 @@ FROM dm_avaliacoes_por_pais
 ORDER BY quantidade_avaliacoes DESC
 LIMIT 1;
 
--- Ranking completo do Data Mart
-SELECT * FROM dm_top_filmes;
+-- Ranking completo: mais avaliados primeiro; desempate por nota média e título
+SELECT titulo, genero, nota_media, quantidade_avaliacoes
+FROM dm_top_filmes
+ORDER BY quantidade_avaliacoes DESC, nota_media DESC, titulo ASC;
 
 -- Avaliação média por faixa etária
 SELECT * FROM dm_avaliacao_por_faixa_etaria
