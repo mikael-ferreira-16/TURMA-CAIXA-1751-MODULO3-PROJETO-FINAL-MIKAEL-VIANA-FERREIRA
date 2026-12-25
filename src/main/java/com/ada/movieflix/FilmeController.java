@@ -24,6 +24,13 @@ public class FilmeController {
 
     @PostMapping
     public Filme criar(@RequestBody Filme filme) {
+        if (filme.getTitulo() == null || filme.getGenero() == null
+                || filme.getAno() == null || filme.getPais() == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST,
+                    "titulo, genero, ano e pais são obrigatórios.");
+        }
+        filme.setId(null);
         return repo.save(filme);
     }
 }
