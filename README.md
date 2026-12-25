@@ -99,7 +99,3 @@ Configure no GitHub:
 
 - `DOCKERHUB_USER`
 - `DOCKERHUB_TOKEN`
-
-## Limitações da máquina atual
-
-Docker não está instalado ou não está disponível no terminal. Portanto, nesta máquina não foi possível executar o build da imagem, o Compose, o PostgreSQL em contêiner ou o smoke test via Docker. Todos esses recursos estão configurados nos arquivos do projeto e serão executados pelo GitHub Actions ou em uma máquina com Docker Desktop.
